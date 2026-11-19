@@ -1,0 +1,68 @@
+{
+  "slug": "rooms",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add the rooms and room_members tables",
+      "layer": "migration",
+      "deps": [],
+      "acs": ["AC-07b", "AC-14"],
+      "dod": "migrations/0004_lobby_rooms.sql applies on a fresh in-memory db, a second membership row for one player fails, deleting a seated player removes their row, and pnpm check is green with the 124 existing tests untouched",
+      "files_hint": ["migrations/0004_lobby_rooms.sql"]
+    },
+    {
+      "id": "T2",
+      "title": "Declare the room domain: types, capacity, repository interface",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-04"],
+      "dod": "src/lobby/domain/room.ts declares ROOM_CAPACITY = 8, Room, RoomMember and RoomRepository, imports nothing but shared/errors, and typecheck plus arch:check are green with the 124 existing tests untouched",
+      "files_hint": ["src/lobby/domain/room.ts"]
+    },
+    {
+      "id": "T3",
+      "title": "Create a room and look up rooms over HTTP",
+      "layer": "ports",
+      "deps": ["T1", "T2"],
+      "acs": ["AC-01", "AC-02", "AC-08", "AC-09", "AC-12"],
+      "dod": "HTTP tests in test/lobby/room.test.ts pass for create (201, creator is the only member), create by a seated player (409), bad id (400), unknown player or room (404) and GET /rooms, GET /rooms/:id showing members by name and full, with pnpm check green and the 124 existing tests untouched",
+      "files_hint": ["src/lobby/infra/sqlite/roomRepo.ts", "src/lobby/app/roomService.ts", "src/lobby/infra/http/roomRoutes.ts", "src/lobby/module.ts", "test/lobby/room.test.ts"]
+    },
+    {
+      "id": "T4",
+      "title": "Join a room",
+      "layer": "ports",
+      "deps": ["T3"],
+      "acs": ["AC-03", "AC-04", "AC-05", "AC-06", "AC-07", "AC-08", "AC-09", "AC-12"],
+      "dod": "HTTP tests pass for join (200), full room, another room and same room (409 each, state unchanged), bad id (400), unknown room or player (404), a room of 8 looking up as full, and two simultaneous joins into a room of 7 giving one 200 and one 409, with pnpm check green and the 124 existing tests untouched",
+      "files_hint": ["src/lobby/infra/sqlite/roomRepo.ts", "src/lobby/app/roomService.ts", "src/lobby/infra/http/roomRoutes.ts", "test/lobby/room.test.ts"]
+    },
+    {
+      "id": "T5",
+      "title": "Leave a room",
+      "layer": "ports",
+      "deps": ["T3"],
+      "acs": ["AC-08", "AC-09", "AC-10", "AC-11", "AC-12"],
+      "dod": "HTTP tests pass for leave (204, room stays, last leaver leaves an empty room), leave by a non-member (409, members unchanged), bad id (400) and unknown room or player (404), with pnpm check green and the 124 existing tests untouched",
+      "files_hint": ["src/lobby/infra/sqlite/roomRepo.ts", "src/lobby/app/roomService.ts", "src/lobby/infra/http/roomRoutes.ts", "test/lobby/room.test.ts"]
+    },
+    {
+      "id": "T6",
+      "title": "Answer the same-room question on LobbyApi",
+      "layer": "wiring",
+      "deps": ["T4"],
+      "acs": ["AC-13"],
+      "dod": "LobbyApi.rooms.sameRoom returns true for two members of one room and false for different rooms, one in no room, both in no room and an unknown id, asserted on a lobby module built on the makeTestApp() db after seating players through HTTP, with pnpm check green and the 124 existing tests untouched",
+      "files_hint": ["src/lobby/module.ts", "src/lobby/app/roomService.ts", "test/lobby/room.test.ts"]
+    },
+    {
+      "id": "T7",
+      "title": "Prove the invariants under concurrency and player deletion",
+      "layer": "tests",
+      "deps": ["T4"],
+      "acs": ["AC-07", "AC-07b", "AC-14"],
+      "dod": "a test of at least 100 rounds of simultaneous join and create requests ends with no room above 8 membership rows and no player with two, and deleting a member of a full room frees a seat another player takes, with pnpm check green and the 124 existing tests untouched",
+      "files_hint": ["test/lobby/room.test.ts"]
+    }
+  ]
+}
