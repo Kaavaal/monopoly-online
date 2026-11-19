@@ -5,7 +5,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status |
 |---|---|---|---|---|---|---|
-| T1 | Add the rooms and room_members tables | migration | Kaavaal | S | — | todo |
+| T1 | Add the rooms and room_members tables | migration | Kaavaal | S | — | done |
 | T2 | Declare the room domain: types, capacity, repository interface | domain | Kaavaal | S | — | todo |
 | T3 | Create a room and look up rooms over HTTP | ports | Kaavaal | M | T1, T2 | todo |
 | T4 | Join a room | ports | Kaavaal | M | T3 | todo |
