@@ -11,6 +11,6 @@
 | T4 | Join a room | ports | Kaavaal | M | T3 | done |
 | T5 | Leave a room | ports | Kaavaal | S | T3 | done |
 | T6 | Answer the same-room question on LobbyApi | wiring | Kaavaal | S | T4 | done |
-| T7 | Prove the invariants under concurrency and player deletion | tests | Kaavaal | M | T4 | todo |
+| T7 | Prove the invariants under concurrency and player deletion | tests | Kaavaal | M | T4 | done |
 
 **Total:** 7 tasks, ~3 person-days (S = 2h, M = half-day).

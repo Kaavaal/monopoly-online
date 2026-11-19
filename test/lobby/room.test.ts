@@ -345,3 +345,59 @@ describe('LobbyApi.rooms.sameRoom', () => {
     expect(api.rooms.sameRoom(a.id, b.id)).toBe(false);
   });
 });
+
+describe('invariants under simultaneous requests (QG-1)', () => {
+  it('keeps every room at 8 members or fewer and every player in one room at most, over 100 rounds', async () => {
+    const statuses = new Set<number>();
+    for (let round = 0; round < 100; round++) {
+      const seven = await roomOf(7);
+      const [p, q, r] = [await player(), await player(), await player()];
+      const one = await createRoomOk((await player()).id);
+      const two = await createRoomOk((await player()).id);
+      const secondAttempt =
+        round % 2 === 0 ? join(two.id, { playerId: r.id }) : createRoom({ playerId: r.id });
+      const [joinP, joinQ, firstAttempt, second] = await Promise.all([
+        join(seven.id, { playerId: p.id }),
+        join(seven.id, { playerId: q.id }),
+        join(one.id, { playerId: r.id }),
+        secondAttempt,
+      ]);
+      for (const res of [joinP, joinQ, firstAttempt, second]) statuses.add(res.statusCode);
+      expect([joinP.statusCode, joinQ.statusCode].sort()).toEqual([200, 409]);
+      expect([firstAttempt.statusCode, second.statusCode].filter((s) => s < 300)).toHaveLength(1);
+    }
+    // Never a 500 from a constraint the service let through: joins answer 200 or 409, creates 201 or 409.
+    expect([...statuses].filter((s) => ![200, 201, 409].includes(s))).toEqual([]);
+
+    const overfull = db
+      .prepare('SELECT room_id FROM room_members GROUP BY room_id HAVING count(*) > 8')
+      .all();
+    const twoRooms = db
+      .prepare('SELECT player_id FROM room_members GROUP BY player_id HAVING count(*) > 1')
+      .all();
+    expect(overfull).toEqual([]);
+    expect(twoRooms).toEqual([]);
+  });
+});
+
+describe('deleting a seated player (QG-3)', () => {
+  it('frees a seat in a full room that another player can take', async () => {
+    const room = await roomOf(8);
+    const gone = room.members[3].playerId;
+    expect((await app.inject({ method: 'DELETE', url: `/players/${gone}` })).statusCode).toBe(204);
+    const after = (await getRoom(room.id)).json();
+    expect(after.members).toHaveLength(7);
+    expect(after.members.map((m: { playerId: string }) => m.playerId)).not.toContain(gone);
+    expect(after.full).toBe(false);
+    const res = await join(room.id, { playerId: (await player()).id });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().full).toBe(true);
+  });
+
+  it('leaves an empty room when the only member is deleted', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    expect((await app.inject({ method: 'DELETE', url: `/players/${alice.id}` })).statusCode).toBe(204);
+    expect((await getRoom(room.id)).json()).toEqual({ ...room, members: [], full: false });
+  });
+});
