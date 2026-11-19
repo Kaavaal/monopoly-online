@@ -220,3 +220,78 @@ describe('POST /rooms/:id/members', () => {
     expect((await getRoom(room.id)).json().members).toHaveLength(8);
   });
 });
+
+function leave(roomId: string, playerId: string) {
+  return app.inject({ method: 'DELETE', url: `/rooms/${roomId}/members/${playerId}` });
+}
+
+describe('DELETE /rooms/:id/members/:playerId', () => {
+  it('removes the member and keeps the room with the others', async () => {
+    const alice = await player('Alice');
+    const bob = await player('Bob');
+    const room = await createRoomOk(alice.id);
+    const joined = (await join(room.id, { playerId: bob.id })).json();
+    const res = await leave(room.id, alice.id);
+    expect(res.statusCode).toBe(204);
+    expect(res.body).toBe('');
+    expect((await getRoom(room.id)).json()).toEqual({ ...joined, members: [joined.members[1]] });
+  });
+
+  it('keeps the room as an empty room when the last member leaves', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    expect((await leave(room.id, alice.id)).statusCode).toBe(204);
+    expect((await getRoom(room.id)).json()).toEqual({ ...room, members: [], full: false });
+    expect((await listRooms()).json()).toEqual([{ ...room, members: [], full: false }]);
+  });
+
+  it('lets any player join an empty room, the one who left included', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    await leave(room.id, alice.id);
+    const bob = await player();
+    const res = await join(room.id, { playerId: bob.id });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().members.map((m: { playerId: string }) => m.playerId)).toEqual([bob.id]);
+    expect((await join(room.id, { playerId: alice.id })).statusCode).toBe(200);
+  });
+
+  it('frees the player to create another room', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    await leave(room.id, alice.id);
+    expect((await createRoom({ playerId: alice.id })).statusCode).toBe(201);
+  });
+
+  it('refuses a player who is not a member of this room with 409, members unchanged', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    const outsider = await player();
+    expectError(await leave(room.id, outsider.id), 409, 'conflict', /not a member of this room/);
+    const elsewhere = await createRoomOk(outsider.id);
+    expectError(await leave(room.id, outsider.id), 409, 'conflict', /not a member of this room/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+    expect((await getRoom(elsewhere.id)).json()).toEqual(elsewhere);
+  });
+
+  it('answers 404 for an unknown room, even for an unknown player', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    expectError(await leave(UNKNOWN_ID, alice.id), 404, 'not_found', /room/);
+    expectError(await leave(UNKNOWN_ID, UNKNOWN_ID), 404, 'not_found', /room/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+  });
+
+  it('answers 404 for an unknown player', async () => {
+    const room = await createRoomOk((await player()).id);
+    expectError(await leave(room.id, UNKNOWN_ID), 404, 'not_found', /player/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+  });
+
+  it.each([
+    ['a non-uuid room id', 'nope', UNKNOWN_ID, /id/],
+    ['a non-uuid playerId', UNKNOWN_ID, 'nope', /playerId/],
+  ])('rejects %s with 400', async (_, roomId, playerId, message) => {
+    expectError(await leave(roomId, playerId), 400, 'invalid', message);
+  });
+});

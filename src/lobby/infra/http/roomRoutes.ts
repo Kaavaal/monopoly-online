@@ -32,6 +32,12 @@ const room = {
 
 const idParams = { type: 'object', required: ['id'], properties: { id: uuid } } as const;
 
+const memberParams = {
+  type: 'object',
+  required: ['id', 'playerId'],
+  properties: { id: uuid, playerId: uuid },
+} as const;
+
 const playerBody = {
   type: 'object',
   required: ['playerId'],
@@ -40,6 +46,7 @@ const playerBody = {
 } as const;
 
 type IdParams = { id: string };
+type MemberParams = { id: string; playerId: string };
 type PlayerBody = { playerId: string };
 
 const view = (r: Room) => ({ ...r, full: isFull(r) });
@@ -67,5 +74,14 @@ export function registerRoomRoutes(app: FastifyInstance, rooms: RoomService): vo
     '/rooms/:id/members',
     { schema: { params: idParams, body: playerBody, response: { 200: room } } },
     async (req) => view(rooms.join(req.params.id, req.body.playerId)),
+  );
+
+  app.delete<{ Params: MemberParams }>(
+    '/rooms/:id/members/:playerId',
+    { schema: { params: memberParams, response: { 204: { type: 'null' } } } },
+    async (req, reply) => {
+      rooms.leave(req.params.id, req.params.playerId);
+      return reply.status(204).send();
+    },
   );
 }

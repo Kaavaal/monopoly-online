@@ -44,6 +44,13 @@ export function createRoomService(rooms: RoomRepository, players: PlayerReposito
       return get(roomId);
     },
 
+    /** The room stays, even when it is left empty. */
+    leave(roomId: string, playerId: string): void {
+      get(roomId);
+      assertPlayerExists(playerId);
+      if (!rooms.removeMember(roomId, playerId)) throw conflict('the player is not a member of this room');
+    },
+
     list(): Room[] {
       return rooms.list();
     },
