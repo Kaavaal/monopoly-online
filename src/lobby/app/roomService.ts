@@ -51,6 +51,12 @@ export function createRoomService(rooms: RoomRepository, players: PlayerReposito
       if (!rooms.removeMember(roomId, playerId)) throw conflict('the player is not a member of this room');
     },
 
+    /** False when either player is in no room or does not exist, so two seatless players never match. */
+    sameRoom(a: string, b: string): boolean {
+      const roomOfA = rooms.roomIdOf(a);
+      return roomOfA !== undefined && roomOfA === rooms.roomIdOf(b);
+    },
+
     list(): Room[] {
       return rooms.list();
     },

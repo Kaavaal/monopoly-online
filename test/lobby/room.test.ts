@@ -1,16 +1,18 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createLobbyModule, type LobbyApi } from '../../src/lobby/module.js';
 import { makeTestApp } from '../helpers/app.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
 let app: FastifyInstance;
+let db: ReturnType<typeof makeTestApp>['db'];
 let playerCount = 0;
 
 beforeEach(() => {
-  app = makeTestApp().app;
+  ({ app, db } = makeTestApp());
 });
 
 afterEach(async () => {
@@ -293,5 +295,53 @@ describe('DELETE /rooms/:id/members/:playerId', () => {
     ['a non-uuid playerId', UNKNOWN_ID, 'nope', /playerId/],
   ])('rejects %s with 400', async (_, roomId, playerId, message) => {
     expectError(await leave(roomId, playerId), 400, 'invalid', message);
+  });
+});
+
+describe('LobbyApi.rooms.sameRoom', () => {
+  // LobbyApi has no route: players are seated through HTTP, the question is asked on a module built on the same db.
+  let api: LobbyApi;
+  let a: { id: string };
+  let b: { id: string };
+  let c: { id: string };
+  let loner: { id: string };
+  let roomId: string;
+
+  beforeEach(async () => {
+    api = createLobbyModule({ db }).api;
+    [a, b, c, loner] = [await player(), await player(), await player(), await player()];
+    roomId = (await createRoomOk(a.id)).id;
+    expect((await join(roomId, { playerId: b.id })).statusCode).toBe(200);
+    await createRoomOk(c.id);
+  });
+
+  it('is true for two members of one room', () => {
+    expect(api.rooms.sameRoom(a.id, b.id)).toBe(true);
+    expect(api.rooms.sameRoom(b.id, a.id)).toBe(true);
+  });
+
+  it('is false for members of different rooms', () => {
+    expect(api.rooms.sameRoom(a.id, c.id)).toBe(false);
+  });
+
+  it('is false when one player is in no room', () => {
+    expect(api.rooms.sameRoom(a.id, loner.id)).toBe(false);
+    expect(api.rooms.sameRoom(loner.id, a.id)).toBe(false);
+  });
+
+  it('is false when both players are in no room, the same player included', async () => {
+    const other = await player();
+    expect(api.rooms.sameRoom(loner.id, other.id)).toBe(false);
+    expect(api.rooms.sameRoom(loner.id, loner.id)).toBe(false);
+  });
+
+  it('is false for an unknown id', () => {
+    expect(api.rooms.sameRoom(a.id, UNKNOWN_ID)).toBe(false);
+    expect(api.rooms.sameRoom(UNKNOWN_ID, UNKNOWN_ID)).toBe(false);
+  });
+
+  it('follows a member who leaves', async () => {
+    expect((await leave(roomId, b.id)).statusCode).toBe(204);
+    expect(api.rooms.sameRoom(a.id, b.id)).toBe(false);
   });
 });
