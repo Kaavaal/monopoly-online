@@ -8,7 +8,7 @@
 | T1 | Add the rooms and room_members tables | migration | Kaavaal | S | — | done |
 | T2 | Declare the room domain: types, capacity, repository interface | domain | Kaavaal | S | — | done |
 | T3 | Create a room and look up rooms over HTTP | ports | Kaavaal | M | T1, T2 | done |
-| T4 | Join a room | ports | Kaavaal | M | T3 | todo |
+| T4 | Join a room | ports | Kaavaal | M | T3 | done |
 | T5 | Leave a room | ports | Kaavaal | S | T3 | todo |
 | T6 | Answer the same-room question on LobbyApi | wiring | Kaavaal | S | T4 | todo |
 | T7 | Prove the invariants under concurrency and player deletion | tests | Kaavaal | M | T4 | todo |

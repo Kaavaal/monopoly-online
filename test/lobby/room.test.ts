@@ -119,3 +119,104 @@ describe('GET /rooms/:id', () => {
     expectError(await getRoom('nope'), 400, 'invalid', /id/);
   });
 });
+
+function join(roomId: string, payload: object) {
+  return app.inject({ method: 'POST', url: `/rooms/${roomId}/members`, payload });
+}
+
+/** A room created by a fresh player and joined by fresh players until it has `size` members. */
+async function roomOf(size: number) {
+  const room = await createRoomOk((await player()).id);
+  for (let i = 1; i < size; i++) {
+    expect((await join(room.id, { playerId: (await player()).id })).statusCode).toBe(200);
+  }
+  return (await getRoom(room.id)).json();
+}
+
+describe('POST /rooms/:id/members', () => {
+  it('seats a player in a room with members and shows all of them', async () => {
+    const alice = await player('Alice');
+    const bob = await player('Bob');
+    const room = await createRoomOk(alice.id);
+    const res = await join(room.id, { playerId: bob.id });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({
+      ...room,
+      members: [room.members[0], { playerId: bob.id, name: 'Bob', joinedAt: expect.any(String) }],
+    });
+    expect((await getRoom(room.id)).json()).toEqual(res.json());
+  });
+
+  it('seats the 8th member and the room looks up as full', async () => {
+    const room = await roomOf(7);
+    expect(room.full).toBe(false);
+    const res = await join(room.id, { playerId: (await player()).id });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().members).toHaveLength(8);
+    expect(res.json().full).toBe(true);
+    expect((await getRoom(room.id)).json().full).toBe(true);
+    expect((await listRooms()).json()[0].full).toBe(true);
+  });
+
+  it('refusal 5: a full room is 409 and the room is unchanged', async () => {
+    const room = await roomOf(8);
+    expectError(await join(room.id, { playerId: (await player()).id }), 409, 'conflict', /at most 8/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+  });
+
+  it('refusal 4: a player in another room is 409 and stays in their room', async () => {
+    const alice = await player();
+    const mine = await createRoomOk(alice.id);
+    const other = await createRoomOk((await player()).id);
+    expectError(await join(other.id, { playerId: alice.id }), 409, 'conflict', /leave your current room first/);
+    expect((await getRoom(mine.id)).json()).toEqual(mine);
+    expect((await getRoom(other.id)).json()).toEqual(other);
+  });
+
+  it('refusal 3: joining your own room again is 409 and you are counted once', async () => {
+    const alice = await player();
+    const room = await createRoomOk(alice.id);
+    expectError(await join(room.id, { playerId: alice.id }), 409, 'conflict', /already in this room/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+  });
+
+  it('refusal 3 before 5: a member of a full room joining it again hears they are already in it', async () => {
+    const room = await roomOf(8);
+    expectError(await join(room.id, { playerId: room.members[0].playerId }), 409, 'conflict', /already in this room/);
+  });
+
+  it('refusal 4 before 5: a member of another room joining a full room hears to leave first', async () => {
+    const full = await roomOf(8);
+    const alice = await player();
+    await createRoomOk(alice.id);
+    expectError(await join(full.id, { playerId: alice.id }), 409, 'conflict', /leave your current room first/);
+  });
+
+  it('refusal 1: an unknown room is 404, even for an unknown player', async () => {
+    expectError(await join(UNKNOWN_ID, { playerId: (await player()).id }), 404, 'not_found', /room/);
+    expectError(await join(UNKNOWN_ID, { playerId: UNKNOWN_ID }), 404, 'not_found', /room/);
+  });
+
+  it('refusal 2: an unknown player is 404 and the room is unchanged', async () => {
+    const room = await createRoomOk((await player()).id);
+    expectError(await join(room.id, { playerId: UNKNOWN_ID }), 404, 'not_found', /player/);
+    expect((await getRoom(room.id)).json()).toEqual(room);
+  });
+
+  it.each([
+    ['a non-uuid room id', 'nope', { playerId: UNKNOWN_ID }, /id/],
+    ['a non-uuid playerId', UNKNOWN_ID, { playerId: 'nope' }, /playerId/],
+    ['a missing playerId', UNKNOWN_ID, {}, /playerId/],
+    ['an unknown field', UNKNOWN_ID, { playerId: UNKNOWN_ID, seat: 1 }, /.+/],
+  ])('rejects %s with 400', async (_, roomId, payload, message) => {
+    expectError(await join(roomId, payload), 400, 'invalid', message);
+  });
+
+  it('lets exactly one of two simultaneous joins into a room of 7 in', async () => {
+    const room = await roomOf(7);
+    const [a, b] = [await player(), await player()];
+    const results = await Promise.all([join(room.id, { playerId: a.id }), join(room.id, { playerId: b.id })]);
+    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+    expect((await getRoom(room.id)).json().members).toHaveLength(8);
+  });
+});

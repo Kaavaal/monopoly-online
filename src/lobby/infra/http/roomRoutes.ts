@@ -62,4 +62,10 @@ export function registerRoomRoutes(app: FastifyInstance, rooms: RoomService): vo
     { schema: { params: idParams, response: { 200: room } } },
     async (req) => view(rooms.get(req.params.id)),
   );
+
+  app.post<{ Params: IdParams; Body: PlayerBody }>(
+    '/rooms/:id/members',
+    { schema: { params: idParams, body: playerBody, response: { 200: room } } },
+    async (req) => view(rooms.join(req.params.id, req.body.playerId)),
+  );
 }
