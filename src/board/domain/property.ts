@@ -35,6 +35,8 @@ export interface PropertyRepository {
   findByName(name: string): Property | undefined;
   /** All properties, or only those of `ownerId` when given. */
   list(ownerId?: string): Property[];
+  /** Makes every property of `ownerId` unowned. */
+  releaseOwner(ownerId: string): void;
 }
 
 /** What Property needs from other contexts; module.ts wires it from their apis. */

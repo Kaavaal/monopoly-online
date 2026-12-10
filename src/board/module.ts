@@ -16,7 +16,9 @@ export function createBoardModule(deps: { db: Db; lobby: LobbyApi }): {
   register(app: FastifyInstance): void;
   api: BoardApi;
 } {
-  const properties = createPropertyService(createPropertyRepo(deps.db), {
+  const propertyRepo = createPropertyRepo(deps.db);
+  deps.lobby.players.onDeleted((id) => propertyRepo.releaseOwner(id));
+  const properties = createPropertyService(propertyRepo, {
     ownerExists: (id) => deps.lobby.players.exists(id),
     ownerName: (id) => deps.lobby.players.nameOf(id),
   });
