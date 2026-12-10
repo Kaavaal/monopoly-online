@@ -132,6 +132,8 @@ Rooms are new HTTP/JSON routes in the existing Fastify process, plus one new met
 UI, worker or CLI in the repo and the PRD asks for none, so there is no UI-architecture decision and no new
 deployable unit.
 
+The branch also carries `mcp/server.ts`, a read-only developer tool that calls the HTTP API. It is not deployed.
+
 **Top strategic choices (the seeds for ADRs):**
 
 1. **Build rooms as a new slice of `lobby`** (inline, no ADR: ARCHITECTURE.md already lists rooms as owned by
