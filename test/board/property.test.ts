@@ -149,8 +149,7 @@ describe('GET /properties', () => {
     });
 
     it('rejects a malformed id with 400', async () => {
-      const res = await list('not-a-uuid');
-      expect(res.statusCode).toBe(400);
+      expectError(await list('not-a-uuid'), 400, 'invalid');
     });
 
     it('rejects an unknown query parameter with 400', async () => {

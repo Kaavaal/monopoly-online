@@ -8,6 +8,8 @@ A title deed on the board, with a name, a color group, a purchase price and a re
 
 POST, GET, GET /:id, PATCH /:id, DELETE /:id on /properties.
 
+`GET /properties` takes an optional `?ownerId=<uuid>` and returns only that player's properties. A malformed id or any other query parameter is 400.
+
 ## Decisions
 
 - `name`: 1–40 code points after trim, unique case-insensitively (409 on clash).
