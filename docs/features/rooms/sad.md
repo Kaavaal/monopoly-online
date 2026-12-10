@@ -232,9 +232,8 @@ C4Container
 
 ## 6. Runtime view
 
-One flow is seeded here: joining a room. It carries every invariant of quality goal 1 and most refusals. The
-`complete-sequence-diagrams` stage adds the remaining flows (create, leave, look up, the same-room question,
-deleting a seated player) and maps every acceptance criterion to a flow or a branch.
+One flow is drawn: joining a room. It carries every invariant of quality goal 1 and most refusals. The other
+flows are one synchronous call each, so a table is enough; the last one maps acceptance criteria to flows.
 
 ### Critical flow 1: join a room
 
@@ -275,8 +274,31 @@ write, of two players joining a room with 7 room members the second one takes th
 and a player who joins two rooms at once takes the "another room" branch on the second attempt (AC-07b). The
 order of the refusals when several apply is indicative; the contract stage fixes it.
 
-**Critical flow 2:** not seeded in this pass. The feature has no asynchronous step and no event; the other
-flows are synchronous and are drawn by `complete-sequence-diagrams`.
+### Other flows
+
+The HTTP calls answer 404 for an unknown room or player, and 400 for an id that is not valid.
+
+| Flow | Call | What happens |
+|---|---|---|
+| Create | `POST /rooms` | Player already in a room: refused. Otherwise the room and its first room member are written in one transaction. |
+| Leave | `DELETE /rooms/:id/members/:playerId` | Player not in this room: refused. Otherwise the membership row is deleted and the room stays. |
+| Look up | `GET /rooms`, `GET /rooms/:id` | Rooms with their room members by name and whether each is full. |
+| Same room | `LobbyApi.rooms.sameRoom` | Compares the room ids of two players; no room means no. Never refuses. |
+| Delete a seated player | `DELETE /players/:id` | The player's membership row goes with them (`ON DELETE CASCADE`). |
+
+### Coverage: acceptance criteria to flows
+
+| Story | AC | Flow |
+|---|---|---|
+| US-01 | AC-01, AC-02 | Create |
+| US-02 | AC-03, AC-04, AC-05, AC-06, AC-07 | Join |
+| US-02 | AC-07b | Join, Create |
+| US-02 | AC-08 | Join, Create, Leave, Look up |
+| US-02, US-03 | AC-09 | Join, Create, Leave, Look up |
+| US-03 | AC-10, AC-11 | Leave |
+| US-04 | AC-12 | Look up |
+| US-05 | AC-13 | Same room |
+| US-06 | AC-14 | Delete a seated player |
 
 ## 7. Deployment view
 
