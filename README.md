@@ -68,6 +68,13 @@ Four things keep it honest.
 - The run stops after `MAX_TURNS = 8`, a $0.25 budget or a 180 s timeout, and the run header prints these limits.
 - CI passes `ANTHROPIC_API_KEY` from `secrets.ANTHROPIC_API_KEY`, and the repo holds no key.
 
+## Release
+
+Open a pull request that raises `version` in `package.json` and adds a `## [X.Y.Z]` section to
+[docs/CHANGELOG.md](docs/CHANGELOG.md) and `docs/release-notes.md`. After the merge the `release` workflow tags the
+merge commit and publishes the release with those notes and the list of merged pull requests. A merge that leaves the
+version alone releases nothing.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

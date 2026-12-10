@@ -1,0 +1,41 @@
+# Publishes a GitHub release when a merge brings a package.json version that has no tag yet. `main` is protected, so
+# nothing is committed here: the version, the changelog and the notes arrive in the release pull request.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # all tags: they tell whether the version is already out and where the list of pull requests starts
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          if git rev-parse --quiet --verify "refs/tags/v$version"; then
+            echo "::notice::v$version is already released"
+            exit 0
+          fi
+
+          section() { awk -v heading="## [$version]" '/^## /{on = index($0, heading) == 1; next} on' "$1"; }
+          for file in docs/CHANGELOG.md docs/release-notes.md; do
+            section "$file" | grep -q . || { echo "::error::$file has no section [$version]"; exit 1; }
+          done
+
+          section docs/release-notes.md > "$RUNNER_TEMP/notes.md"
+          # GitHub adds the pull requests merged since the last tag below the notes
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
+            --notes-start-tag "$(git describe --tags --abbrev=0 --match 'v*')"
