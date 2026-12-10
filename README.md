@@ -4,8 +4,17 @@ Backend for an online Monopoly game. Node 24, TypeScript, Fastify 5 and SQLite t
 `node:sqlite`, so it runs with no database server or Docker.
 
 The code is split into four bounded contexts (`lobby`, `board`, `bank`, `turns`), each laid out as a small
-hexagon. So far `lobby` has players and rooms and `board` has properties, while `bank` and `turns` are still empty skeletons. Features fill them in one at a time. See
-[ARCHITECTURE.md](ARCHITECTURE.md) for the rules.
+hexagon. `lobby` has players and rooms, `board` has properties and the 40-space ring, `bank` has accounts and
+`turns` has dice rolls. See [ARCHITECTURE.md](ARCHITECTURE.md) for the rules.
+
+## Rolling the dice
+
+- `POST /rolls` with `{ "playerId" }` rolls two dice and moves the player on the board (a new player stands on
+  Go, space 0). Passing or landing on Go pays 200. Returns 201 with the roll (`dice`, `from`, `to`, `salary`).
+  The roll and its salary are saved together or not at all.
+- `GET /accounts/:playerId` returns `{ playerId, balance }`; every player starts with 1500.
+
+An unknown player is 404 on both. Turn order, rent and doubles are not implemented yet.
 
 ## Run
 

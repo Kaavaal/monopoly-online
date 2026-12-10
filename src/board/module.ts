@@ -4,10 +4,13 @@ import type { FastifyInstance } from 'fastify';
 import type { LobbyApi } from '../lobby/module.js';
 import type { Db } from '../shared/db.js';
 import { createPropertyService } from './app/service.js';
+import { advance, type Move } from './domain/space.js';
 import { registerPropertyRoutes } from './infra/http/routes.js';
 import { createPropertyRepo } from './infra/sqlite/propertyRepo.js';
 
-export interface BoardApi {}
+export interface BoardApi {
+  advance(from: number, steps: number): Move;
+}
 
 export function createBoardModule(deps: { db: Db; lobby: LobbyApi }): {
   register(app: FastifyInstance): void;
@@ -21,6 +24,6 @@ export function createBoardModule(deps: { db: Db; lobby: LobbyApi }): {
     register(app) {
       registerPropertyRoutes(app, properties);
     },
-    api: {},
+    api: { advance },
   };
 }
