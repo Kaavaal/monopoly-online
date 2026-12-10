@@ -17,7 +17,7 @@ export function buildApp({ db, logger = false }: { db: Db; logger?: boolean }): 
   const lobby = createLobbyModule({ db });
   const board = createBoardModule({ db, lobby: lobby.api });
   const bank = createBankModule({ db, lobby: lobby.api });
-  const turns = createTurnsModule({ db });
+  const turns = createTurnsModule({ db, lobby: lobby.api, board: board.api, bank: bank.api });
 
   lobby.register(app);
   board.register(app);
