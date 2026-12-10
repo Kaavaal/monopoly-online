@@ -17,6 +17,7 @@ the dependency rule and the slice anatomy every feature follows.
 - Tests go through HTTP with `makeTestApp()` from `test/helpers/app.ts` (fresh in-memory db per call).
 - Commits: Conventional Commits with the context as scope, e.g. `feat(lobby): create player`.
 - pnpm only; add dependencies with `pnpm add -E` so versions stay exact.
+- In a new worktree run `scripts/worktree-env.sh` before anything else (own port, own database, dependencies).
 
 ## Done gate
 
