@@ -21,10 +21,13 @@ graph LR
   turns --> bank
 ```
 
-Arrows point from the context that calls to the one it calls. So far only `board` → `lobby` is wired. The others
-are still planned. A context starts taking another's `api` with the first feature that needs it. `src/app.ts` creates the modules in this
-order (lobby, board, bank, turns), so a context can only take the api of one created before it, and the
-graph stays acyclic.
+Arrows point from the context that calls to the one it calls. All of them are wired. `src/app.ts` creates the
+modules in this order (lobby, board, bank, turns), so a context can only take the api of one created before it,
+and the graph stays acyclic.
+
+`turns` owns the roll use case: it rolls the dice, asks `board.advance` for the new space and, when the move
+passes or lands on Go, calls `bank.credit` for the salary. It opens the database transaction itself, so the
+roll and the salary are saved together.
 
 ## Dependency rule
 
