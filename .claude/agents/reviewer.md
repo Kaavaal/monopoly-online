@@ -1,8 +1,8 @@
 ---
 name: reviewer
 description: Use before a pull request is marked ready, or when asked to review a branch, a diff or a commit. Returns P0 and P1 findings with file:line and a trigger. Changes nothing.
-tools: Read, Bash
-disallowedTools: Write, Edit
+tools: Read, Bash, Edit
+disallowedTools: Write
 model: sonnet
 ---
 
