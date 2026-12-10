@@ -120,6 +120,43 @@ describe('GET /properties', () => {
     const res = await app.inject({ method: 'GET', url: '/properties' });
     expect(res.json()).toEqual([{ ...a, ownerName: null }]);
   });
+
+  describe('?ownerId', () => {
+    const list = (query: string) => app.inject({ method: 'GET', url: `/properties?ownerId=${query}` });
+
+    it("returns only that player's properties", async () => {
+      const bob = await app.inject({ method: 'POST', url: '/players', payload: { name: 'Bob', token: 'hat' } });
+      const a = await createOk(valid(1));
+      await createOk({ ...valid(2), ownerId: bob.json().id });
+      await createOk({ name: 'Charlie', colorGroup: 'pink', price: 3, rent: 1, ownerId: null });
+      const res = await list(refs.ownerId);
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toEqual([{ ...a, ownerName: 'Alice' }]);
+    });
+
+    it('returns an empty list for a player with no properties', async () => {
+      await createOk({ ...valid(), ownerId: null });
+      const res = await list(refs.ownerId);
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toEqual([]);
+    });
+
+    it('returns an empty list for an unknown id', async () => {
+      await createOk();
+      const res = await list(UNKNOWN_ID);
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toEqual([]);
+    });
+
+    it('rejects a malformed id with 400', async () => {
+      expectError(await list('not-a-uuid'), 400, 'invalid');
+    });
+
+    it('rejects an unknown query parameter with 400', async () => {
+      const res = await app.inject({ method: 'GET', url: `/properties?ownerid=${refs.ownerId}` });
+      expectError(res, 400, 'invalid');
+    });
+  });
 });
 
 describe('GET /properties/:id', () => {

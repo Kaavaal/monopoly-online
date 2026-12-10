@@ -33,7 +33,8 @@ export interface PropertyRepository {
   findById(id: string): Property | undefined;
   /** Case-insensitive. */
   findByName(name: string): Property | undefined;
-  list(): Property[];
+  /** All properties, or only those of `ownerId` when given. */
+  list(ownerId?: string): Property[];
 }
 
 /** What Property needs from other contexts; module.ts wires it from their apis. */
