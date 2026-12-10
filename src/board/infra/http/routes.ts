@@ -56,10 +56,15 @@ export function registerPropertyRoutes(app: FastifyInstance, properties: Propert
     async (req, reply) => reply.status(201).send(properties.create(req.body)),
   );
 
-  app.get(
+  app.get<{ Querystring: { ownerId?: string } }>(
     '/properties',
-    { schema: { response: { 200: { type: 'array', items: propertyView } } } },
-    async () => properties.list(),
+    {
+      schema: {
+        querystring: { type: 'object', properties: { ownerId: { type: 'string', format: 'uuid' } } },
+        response: { 200: { type: 'array', items: propertyView } },
+      },
+    },
+    async (req) => properties.list(req.query.ownerId),
   );
 
   app.get<{ Params: IdParams }>(

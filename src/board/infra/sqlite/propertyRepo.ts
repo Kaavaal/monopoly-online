@@ -25,6 +25,7 @@ export function createPropertyRepo(db: Db): PropertyRepository {
   const byId = db.prepare('SELECT * FROM properties WHERE id = ?');
   const byName = db.prepare('SELECT * FROM properties WHERE "name" = ? COLLATE NOCASE');
   const all = db.prepare('SELECT * FROM properties ORDER BY created_at, id');
+  const byOwner = db.prepare('SELECT * FROM properties WHERE owner_id = ? ORDER BY created_at, id');
 
   return {
     insert(property) {
@@ -44,8 +45,8 @@ export function createPropertyRepo(db: Db): PropertyRepository {
       const row = byName.get(name);
       return row && toProperty(row);
     },
-    list() {
-      return all.all().map(toProperty);
+    list(ownerId) {
+      return (ownerId === undefined ? all.all() : byOwner.all(ownerId)).map(toProperty);
     },
   };
 }

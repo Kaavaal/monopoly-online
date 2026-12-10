@@ -52,8 +52,8 @@ export function createPropertyService(properties: PropertyRepository, refs: Prop
       return property;
     },
 
-    list(): PropertyView[] {
-      return properties.list().map(view);
+    list(ownerId?: string): PropertyView[] {
+      return properties.list(ownerId).map(view);
     },
 
     get(id: string): PropertyView {
