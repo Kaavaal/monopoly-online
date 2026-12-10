@@ -25,12 +25,15 @@ export interface PlayerRepository {
   list(): Player[];
 }
 
-/** Trims, then counts code points (as JSON schema minLength/maxLength do). */
+/** Trims, then counts code points (as JSON schema minLength/maxLength do). Rejects control characters (\p{Cc}). */
 export function validateName(name: string): string {
   const trimmed = name.trim();
   const length = [...trimmed].length;
   if (length < NAME_MIN || length > NAME_MAX) {
     throw invalid(`name must be ${NAME_MIN}-${NAME_MAX} characters, not blank`);
+  }
+  if (/\p{Cc}/u.test(trimmed)) {
+    throw invalid('name must not contain control characters');
   }
   return trimmed;
 }
