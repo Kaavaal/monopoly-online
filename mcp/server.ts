@@ -2,7 +2,6 @@
 // without SQL. Stdio transport; MONOPOLY_API_URL points at a running backend (default http://localhost:8080).
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
 interface Room {
@@ -112,6 +111,6 @@ export function createServer(apiUrl: string): McpServer {
   return server;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (import.meta.main) {
   await createServer(process.env.MONOPOLY_API_URL ?? 'http://localhost:8080').connect(new StdioServerTransport());
 }
