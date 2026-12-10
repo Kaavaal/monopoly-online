@@ -1,5 +1,5 @@
 // Read-only MCP server over the monopoly-online HTTP API: an agent sees rooms and who owns which title deed
-// without SQL. Stdio transport; MONOPOLY_API_URL points at a running backend (default http://localhost:8080).
+// without SQL. Stdio transport; MONOPOLY_API_URL points at a running backend (default localhost, PORT or 8080).
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -112,5 +112,6 @@ export function createServer(apiUrl: string): McpServer {
 }
 
 if (import.meta.main) {
-  await createServer(process.env.MONOPOLY_API_URL ?? 'http://localhost:8080').connect(new StdioServerTransport());
+  const apiUrl = process.env.MONOPOLY_API_URL ?? `http://localhost:${process.env.PORT ?? 8080}`;
+  await createServer(apiUrl).connect(new StdioServerTransport());
 }
