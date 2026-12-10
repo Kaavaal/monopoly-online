@@ -15,6 +15,7 @@ it.each([
   'git log --oneline -5',
   'git show HEAD:src/app.ts',
   'git status',
+  'git grep -n roomIdOf -- src',
 ])('reviewer may run %s', (command) => {
   expect(run('reviewer', 'Bash', { command })).toBe(0);
 });
@@ -32,6 +33,9 @@ it.each([
   'git log $(touch x)',
   'git -c core.pager=touch log',
   'git difftool',
+  'git grep -Otouch x',
+  'git grep -nOtouch x',
+  'git grep --open-files-in-pager=touch x',
   '',
 ])('reviewer may not run %j', (command) => {
   expect(run('reviewer', 'Bash', { command })).toBe(2);

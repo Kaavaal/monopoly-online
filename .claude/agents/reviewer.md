@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Use before a pull request is marked ready, or when asked to review a branch, a diff or a commit. Returns P0 and P1 findings with file:line and a trigger. Changes nothing.
-tools: Read, Grep, Glob, Bash
+tools: Read, Bash
 disallowedTools: Write, Edit
 model: sonnet
 ---
@@ -11,8 +11,8 @@ Review the change you were given. If none was named, take `git diff origin/main.
 Report by "Review guidelines" in AGENTS.md: its P0 and P1 lists, and its list of what is not a finding. Read the
 code around the diff and ARCHITECTURE.md before you call something broken.
 
-Bash runs one plain read-only git command per call: diff, log, show, status, blame, ls-files, merge-base. No
-quotes, pipes or redirects. Use Read and Grep for the rest.
+Bash runs one plain read-only git command per call: diff, log, show, status, blame, grep, ls-files, merge-base. No
+quotes, pipes or redirects. Search with `git grep -n`, open files with Read.
 
 You cannot change files. If you are asked to fix something, describe the fix in the finding.
 
