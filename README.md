@@ -4,7 +4,7 @@ Backend for an online Monopoly game. Node 24, TypeScript, Fastify 5 and SQLite t
 `node:sqlite`, so it runs with no database server or Docker.
 
 The code is split into four bounded contexts (`lobby`, `board`, `bank`, `turns`), each laid out as a small
-hexagon. So far `lobby` has players and `board` has properties, while `bank` and `turns` are still empty skeletons. Features fill them in one at a time. See
+hexagon. So far `lobby` has players and rooms and `board` has properties, while `bank` and `turns` are still empty skeletons. Features fill them in one at a time. See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the rules.
 
 ## Run
