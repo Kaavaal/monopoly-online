@@ -25,9 +25,9 @@ export interface PlayerRepository {
   list(): Player[];
 }
 
-/** Trims, then counts code points (as JSON schema minLength/maxLength do). */
+/** Trims, turns each whitespace run into one space, then counts code points (as JSON schema minLength/maxLength do). */
 export function validateName(name: string): string {
-  const trimmed = name.trim();
+  const trimmed = name.trim().replace(/\s+/g, ' ');
   const length = [...trimmed].length;
   if (length < NAME_MIN || length > NAME_MAX) {
     throw invalid(`name must be ${NAME_MIN}-${NAME_MAX} characters, not blank`);
