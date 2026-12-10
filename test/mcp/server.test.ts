@@ -1,4 +1,10 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -106,5 +112,26 @@ describe('monopoly MCP server', () => {
     expect(text(result)).toContain('not a valid URL');
     expect(text(result)).not.toContain('pnpm dev');
     await bad.close();
+  });
+
+  it('started as .mcp.json says, it calls the PORT from .env', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'monopoly-mcp-'));
+    const { port } = app.server.address() as AddressInfo;
+    writeFileSync(join(dir, '.env'), `PORT=${port}\n`);
+    // Claude Code puts the default in place of an unset ${VAR:-default}.
+    const config = readFileSync('.mcp.json', 'utf8').replace(/\$\{\w+:-(.*?)\}/g, '$1');
+    const { monopoly } = JSON.parse(config).mcpServers;
+    const args = monopoly.args.map((arg: string) => (arg === 'mcp/server.ts' ? resolve(arg) : arg));
+    const spawned = new Client({ name: 'test', version: '0.0.0' });
+    try {
+      await spawned.connect(new StdioClientTransport({ ...monopoly, args, cwd: dir }));
+
+      const result = await spawned.callTool({ name: 'list_rooms', arguments: {} });
+
+      expect(text(result)).toBe('[]');
+    } finally {
+      await spawned.close();
+      rmSync(dir, { recursive: true });
+    }
   });
 });

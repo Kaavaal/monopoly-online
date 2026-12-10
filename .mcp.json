@@ -2,8 +2,7 @@
   "mcpServers": {
     "monopoly": {
       "command": "node",
-      "args": ["mcp/server.ts"],
-      "env": { "MONOPOLY_API_URL": "${MONOPOLY_API_URL:-http://localhost:8080}" }
+      "args": ["--env-file-if-exists=.env", "mcp/server.ts"]
     }
   }
 }
