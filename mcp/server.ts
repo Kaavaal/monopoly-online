@@ -27,9 +27,17 @@ export function createServer(apiUrl: string): McpServer {
   const server = new McpServer({ name: 'monopoly', version: '0.1.0' });
 
   async function getJson<T>(path: string, notFound?: string): Promise<T> {
+    let url: URL;
+    try {
+      url = new URL(path, apiUrl);
+    } catch (cause) {
+      throw new ToolFailure(`MONOPOLY_API_URL is not a valid URL: ${apiUrl}; expected e.g. http://localhost:8080`, {
+        cause,
+      });
+    }
     let res: Response;
     try {
-      res = await fetch(new URL(path, apiUrl));
+      res = await fetch(url, { signal: AbortSignal.timeout(5000) });
     } catch (cause) {
       throw new ToolFailure(
         `cannot reach the monopoly-online API at ${apiUrl}; start it with pnpm dev or set MONOPOLY_API_URL`,

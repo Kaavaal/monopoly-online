@@ -96,4 +96,15 @@ describe('monopoly MCP server', () => {
     expect(text(result)).toContain('http://127.0.0.1:9');
     await down.close();
   });
+
+  it('an api url without a scheme is a tool error about the url, not about a stopped backend', async () => {
+    const bad = await connect('localhost:8080');
+
+    const result = await bad.callTool({ name: 'list_rooms', arguments: {} });
+
+    expect(result.isError).toBe(true);
+    expect(text(result)).toContain('not a valid URL');
+    expect(text(result)).not.toContain('pnpm dev');
+    await bad.close();
+  });
 });
