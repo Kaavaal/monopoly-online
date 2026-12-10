@@ -44,6 +44,10 @@ describe('POST /players', () => {
     expect((await createOk({ name: '  Alice  ', token: 'car' })).name).toBe('Alice');
   });
 
+  it('collapses whitespace runs inside the name into one space', async () => {
+    expect((await createOk({ name: 'Ann \t  Lee', token: 'car' })).name).toBe('Ann Lee');
+  });
+
   it('accepts 32 characters, counted as code points', async () => {
     await createOk({ name: 'a'.repeat(32), token: 'car' });
     await createOk({ name: '🎲'.repeat(32), token: 'hat' });
