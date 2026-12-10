@@ -44,6 +44,19 @@ describe('POST /players', () => {
     expect((await createOk({ name: '  Alice  ', token: 'car' })).name).toBe('Alice');
   });
 
+  it('collapses space runs inside the name into one space', async () => {
+    expect((await createOk({ name: 'Ann   Lee', token: 'car' })).name).toBe('Ann Lee');
+  });
+
+  it.each([
+    ['a line break', 'Al\nice'],
+    ['a tab', 'Al\tice'],
+    ['NUL', 'Al\0ice'],
+    ['DEL', 'Al\x7fice'],
+  ])('rejects a name with %s with 400', async (_, name) => {
+    expectError(await create({ name, token: 'car' }), 400, 'invalid');
+  });
+
   it('accepts 32 characters, counted as code points', async () => {
     await createOk({ name: 'a'.repeat(32), token: 'car' });
     await createOk({ name: '🎲'.repeat(32), token: 'hat' });
