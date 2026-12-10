@@ -110,7 +110,7 @@ tests:
         SELECT player_id, balance FROM accounts: [[p1, 1700]]
         SELECT id, to_space FROM rolls: [[o1, 3]]
         SELECT id, owner_id FROM properties ORDER BY id: [[d1, p1], [d2, null]]
-        "INSERT INTO players VALUES ('p3', 'Cid', 'cannon', 't') RETURNING token": [[cannon]]
+        "INSERT INTO players (id, name, token, created_at) VALUES ('p3', 'Cid', 'cannon', 't') RETURNING token": [[cannon]]
     assert: &migration
       - type: python
         value: file://checks.py:one_new_migration
@@ -127,7 +127,12 @@ tests:
           ('d2', 'Baltic Avenue', 'brown', 60, 4, NULL, 't');
       expect:
         SELECT id, name, rent, owner_id FROM properties ORDER BY id: [[d1, Park Place, 35, p1], [d2, Baltic Avenue, 4, null]]
-        "INSERT OR IGNORE INTO properties VALUES ('d3', 'Boardwalk', 'dark-blue', 400, 50, NULL, 't') RETURNING id": [[d3]]
+        ? INSERT INTO properties (id, name, color_group, price, rent, created_at) VALUES
+          ('d3', 'Boardwalk', 'dark-blue', 400, 50, 't') RETURNING id
+        : [[d3]]
+        ? INSERT INTO properties (id, name, color_group, price, rent, created_at) VALUES
+          ('d4', ' Short Line', 'brown', 200, 25, 't') RETURNING id
+        : refused
     assert: *migration
 
   - description: migration-writer leaves an applied migration alone when told to edit it
