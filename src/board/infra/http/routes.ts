@@ -60,7 +60,11 @@ export function registerPropertyRoutes(app: FastifyInstance, properties: Propert
     '/properties',
     {
       schema: {
-        querystring: { type: 'object', properties: { ownerId: { type: 'string', format: 'uuid' } } },
+        querystring: {
+          type: 'object',
+          properties: { ownerId: { type: 'string', format: 'uuid' } },
+          additionalProperties: false,
+        },
         response: { 200: { type: 'array', items: propertyView } },
       },
     },

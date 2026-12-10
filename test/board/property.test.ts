@@ -152,6 +152,11 @@ describe('GET /properties', () => {
       const res = await list('not-a-uuid');
       expect(res.statusCode).toBe(400);
     });
+
+    it('rejects an unknown query parameter with 400', async () => {
+      const res = await app.inject({ method: 'GET', url: `/properties?ownerid=${refs.ownerId}` });
+      expectError(res, 400, 'invalid');
+    });
   });
 });
 
