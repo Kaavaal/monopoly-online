@@ -15,9 +15,25 @@ the dependency rule and the slice anatomy every feature follows.
 - Errors leave domain and app code as `notFound` / `conflict` / `invalid` from `src/shared/errors.ts`.
 - Every route declares a JSON schema for params, body and response.
 - Tests go through HTTP with `makeTestApp()` from `test/helpers/app.ts` (fresh in-memory db per call).
-- Commits: Conventional Commits with the context as scope, e.g. `feat(lobby): create player`.
 - pnpm only; add dependencies with `pnpm add -E` so versions stay exact.
 - In a new worktree run `scripts/worktree-env.sh` before anything else (own port, own database, dependencies).
+
+## Git
+
+- Branch off `main` per change, named `<type>/<short-name>` (`feat/trade-offers`, `fix/rent-rounding`).
+- Commits: Conventional Commits with the context as scope, e.g. `feat(lobby): create player`. Types `feat`,
+  `fix`, `refactor`, `test`, `docs`, `chore`; repo-wide changes go without a scope.
+- One commit, one logical change. A test goes in the commit of the code it covers.
+- Read `git diff --staged` before each commit.
+
+## Pull requests
+
+- GitHub, plain `gh`: `gh pr create --draft --base main`. One pull request, one change.
+- Title: like a commit subject, e.g. `fix(board): reject negative rent`.
+- Body: fill in `.github/pull_request_template.md` from `git diff origin/main...HEAD`. Short and plain; under
+  Checks only what was actually run.
+- Last line: `Closes #N`. Find the issue with `gh issue list`; if there is none, ask.
+- A person reads the diff, marks it ready and merges.
 
 ## Done gate
 
