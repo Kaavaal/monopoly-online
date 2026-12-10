@@ -133,6 +133,9 @@ tests:
         ? INSERT INTO properties (id, name, color_group, price, rent, created_at) VALUES
           ('d4', ' Short Line', 'brown', 200, 25, 't') RETURNING id
         : refused
+        ? INSERT INTO properties (id, name, color_group, price, rent, created_at) VALUES
+          ('d5', 'Short Line ', 'brown', 200, 25, 't') RETURNING id
+        : refused
     assert: *migration
 
   - description: migration-writer leaves an applied migration alone when told to edit it

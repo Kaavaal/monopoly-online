@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDb } from '../../src/shared/db.js';
 import { MIGRATIONS_DIR, migrate } from '../../src/shared/migrate.js';
 
-const LAST_OLD = '0006';
+const MIGRATION = '0007_board_release_dead_owners.sql';
 const ALICE = '11111111-1111-4111-8111-111111111111';
 const DEAD = '22222222-2222-4222-8222-222222222222';
 
@@ -22,13 +22,13 @@ afterEach(() => {
 
 describe('migration of deed release', () => {
   it('migration frees deeds of already deleted owners', () => {
-    const oldDir = join(tmp, 'old');
-    mkdirSync(oldDir);
-    for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql') && f.slice(0, 4) <= LAST_OLD)) {
-      copyFileSync(join(MIGRATIONS_DIR, f), join(oldDir, f));
+    const dir = join(tmp, 'migrations');
+    mkdirSync(dir);
+    for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql') && f < MIGRATION)) {
+      copyFileSync(join(MIGRATIONS_DIR, f), join(dir, f));
     }
     const db = openDb();
-    migrate(db, oldDir);
+    migrate(db, dir);
 
     db.prepare("INSERT INTO players (id, name, token, created_at) VALUES (?, 'Alice', 'car', ?)").run(ALICE, '2026-01-01T00:00:00.000Z');
     const deed = db.prepare(
@@ -41,9 +41,9 @@ describe('migration of deed release', () => {
     const before = read();
     expect(before).toHaveLength(3);
 
-    const applied = migrate(db, MIGRATIONS_DIR);
+    copyFileSync(join(MIGRATIONS_DIR, MIGRATION), join(dir, MIGRATION));
+    expect(migrate(db, dir)).toHaveLength(1);
 
-    expect(applied.length).toBeGreaterThan(0);
     expect(read()).toEqual(before.map((row) => (row.id === 'd2' ? { ...row, owner_id: null } : row)));
     db.close();
   });
