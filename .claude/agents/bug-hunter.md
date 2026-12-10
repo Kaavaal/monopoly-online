@@ -1,6 +1,6 @@
 ---
 name: bug-hunter
-description: Use when the tests are green but behaviour is in doubt, or when a game rule (money, rent, ownership, room limits, unique names) needs an attack. Returns one failing test that proves the bug, or says what it tried.
+description: Use proactively, before reading the code yourself, when the user doubts a game rule (money, rent, ownership, room limits, unique names) or suspects a bug that green tests miss. Returns one failing test that proves the bug, or says what it tried.
 tools: Read, Write, Bash
 model: opus
 ---
