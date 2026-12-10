@@ -18,6 +18,12 @@ pnpm dev          # http://localhost:8080/health
 `DB_PATH` and `PORT` override the defaults (`monopoly.db`, `8080`). `pnpm dev` and `pnpm start` apply pending
 migrations on boot as well.
 
+`pnpm dev` and `pnpm start` also read `PORT` and `DB_PATH` from `.env` when it exists (`cp .env.example .env`), `pnpm migrate`
+reads `DB_PATH` from it.
+
+In a new git worktree run `scripts/worktree-env.sh` first: it writes a free `PORT` and a separate `DB_PATH` to that
+worktree's `.env` and installs dependencies.
+
 ## Scripts
 
 | Script            | What it does                                              |

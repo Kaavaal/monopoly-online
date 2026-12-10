@@ -2,3 +2,9 @@ node_modules
 .pnpm-store
 *.db
 coverage
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/worktrees/

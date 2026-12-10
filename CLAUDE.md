@@ -16,6 +16,7 @@ the dependency rule and the slice anatomy every feature follows.
 - Every route declares a JSON schema for params, body and response.
 - Tests go through HTTP with `makeTestApp()` from `test/helpers/app.ts` (fresh in-memory db per call).
 - pnpm only; add dependencies with `pnpm add -E` so versions stay exact.
+- In a new worktree run `scripts/worktree-env.sh` before anything else (own port, own database, dependencies).
 
 ## Git
 
