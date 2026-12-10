@@ -6,7 +6,7 @@ disallowedTools: Write, Edit
 model: sonnet
 ---
 
-Review the change you were given. If none was named, take `git diff origin/main...HEAD` plus uncommitted work.
+Review the change you were given. If nothing was named, take `git diff origin/main...HEAD` plus uncommitted work.
 
 Report by "Review guidelines" in AGENTS.md: its P0 and P1 lists, and its list of what is not a finding. Read the
 code around the diff and ARCHITECTURE.md before you call something broken.
