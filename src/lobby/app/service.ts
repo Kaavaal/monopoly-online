@@ -6,7 +6,14 @@ import { type Player, type PlayerRepository, validateName, validateToken } from 
 
 export type PlayerService = ReturnType<typeof createPlayerService>;
 
-export function createPlayerService(players: PlayerRepository) {
+export interface PlayerHooks {
+  /** Runs `fn` in one transaction. */
+  transaction<T>(fn: () => T): T;
+  /** Called with the id of a deleted player, inside that transaction. */
+  deleted: Array<(id: string) => void>;
+}
+
+export function createPlayerService(players: PlayerRepository, hooks: PlayerHooks) {
   function get(id: string): Player {
     const player = players.findById(id);
     if (!player) throw notFound(`player ${id} not found`);
@@ -47,7 +54,10 @@ export function createPlayerService(players: PlayerRepository) {
     },
 
     remove(id: string): void {
-      if (!players.delete(id)) throw notFound(`player ${id} not found`);
+      hooks.transaction(() => {
+        if (!players.delete(id)) throw notFound(`player ${id} not found`);
+        for (const onDeleted of hooks.deleted) onDeleted(id);
+      });
     },
   };
 }

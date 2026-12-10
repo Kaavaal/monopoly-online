@@ -17,7 +17,8 @@ POST, GET, GET /:id, PATCH /:id, DELETE /:id on /properties.
 - `price`: int 1–400 inclusive.
 - `rent`: int ≥ 0, no upper bound (request gave none).
 - `ownerId`: optional; omitted or `null` = unowned deed. PATCH with `null` clears the owner.
-- No cross-context FK, so deleting a player leaves their properties pointing at a gone id (out of scope here).
+- No cross-context FK. Deleting a player makes their properties unowned in the same transaction, see
+  [deed-release](deed-release/PRD.md).
 - No rule tying `rent` to `price` (request gave none).
 
 ## Domain rules for feature-tests
