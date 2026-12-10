@@ -19,6 +19,8 @@ For reviews only:
 - Errors leave domain and app code as `notFound` / `conflict` / `invalid` from `src/shared/errors.ts`.
 - Every route declares a JSON schema for params, body and response.
 - Tests go through HTTP with `makeTestApp()` from `test/helpers/app.ts` (fresh in-memory db per call).
+- An agent's `tools` change together with its line in `EXPECTED_TOOLS` (`evals/lint.py`). How the agents
+  behave is checked by `evals/promptfooconfig.yaml`; it runs the agents and costs tokens.
 - pnpm only; add dependencies with `pnpm add -E` so versions stay exact.
 - In a new worktree run `scripts/worktree-env.sh` before anything else (own port, own database, dependencies).
 
