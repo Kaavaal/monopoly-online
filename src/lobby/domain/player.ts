@@ -25,7 +25,10 @@ export interface PlayerRepository {
   list(): Player[];
 }
 
-/** Trims, rejects control characters (\p{Cc}), turns each run of spaces into one, then counts code points (as JSON schema minLength/maxLength do). */
+/**
+ * Trims, rejects control characters (\p{Cc}), turns each run of spaces into one,
+ * then counts code points (as JSON schema minLength/maxLength do).
+ */
 export function validateName(name: string): string {
   const trimmed = name.trim();
   if (/\p{Cc}/u.test(trimmed)) {
