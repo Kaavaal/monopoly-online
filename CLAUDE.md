@@ -4,6 +4,10 @@ Online Monopoly backend: Fastify 5 + `node:sqlite`, hexagonal per bounded contex
 `turns`). Read [ARCHITECTURE.md](ARCHITECTURE.md) before adding or moving files: it holds the context map,
 the dependency rule and the slice anatomy every feature follows.
 
+For reviews only:
+
+@AGENTS.md
+
 ## Conventions
 
 - One feature touches one context. Another context is reached through its `<Ctx>Api` from `module.ts`,
