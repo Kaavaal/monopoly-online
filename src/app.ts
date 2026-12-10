@@ -16,7 +16,7 @@ export function buildApp({ db, logger = false }: { db: Db; logger?: boolean }): 
   // Dependency order: a context is created after every context whose api it takes.
   const lobby = createLobbyModule({ db });
   const board = createBoardModule({ db, lobby: lobby.api });
-  const bank = createBankModule({ db });
+  const bank = createBankModule({ db, lobby: lobby.api });
   const turns = createTurnsModule({ db });
 
   lobby.register(app);
