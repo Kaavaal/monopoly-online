@@ -118,7 +118,7 @@ describe('GET /rooms/:id', () => {
   });
 
   it('answers 400 for a non-uuid id', async () => {
-    expectError(await getRoom('nope'), 400, 'invalid', /id/);
+    expectError(await getRoom('nope'), 400, 'invalid', /params\/id\b/);
   });
 });
 
@@ -206,7 +206,7 @@ describe('POST /rooms/:id/members', () => {
   });
 
   it.each([
-    ['a non-uuid room id', 'nope', { playerId: UNKNOWN_ID }, /id/],
+    ['a non-uuid room id', 'nope', { playerId: UNKNOWN_ID }, /params\/id\b/],
     ['a non-uuid playerId', UNKNOWN_ID, { playerId: 'nope' }, /playerId/],
     ['a missing playerId', UNKNOWN_ID, {}, /playerId/],
     ['an unknown field', UNKNOWN_ID, { playerId: UNKNOWN_ID, seat: 1 }, /.+/],
@@ -291,7 +291,7 @@ describe('DELETE /rooms/:id/members/:playerId', () => {
   });
 
   it.each([
-    ['a non-uuid room id', 'nope', UNKNOWN_ID, /id/],
+    ['a non-uuid room id', 'nope', UNKNOWN_ID, /params\/id\b/],
     ['a non-uuid playerId', UNKNOWN_ID, 'nope', /playerId/],
   ])('rejects %s with 400', async (_, roomId, playerId, message) => {
     expectError(await leave(roomId, playerId), 400, 'invalid', message);
@@ -377,6 +377,16 @@ describe('invariants under simultaneous requests (QG-1)', () => {
       .all();
     expect(overfull).toEqual([]);
     expect(twoRooms).toEqual([]);
+  });
+});
+
+describe('one room per player in storage (ADR-0001)', () => {
+  it('rejects a second membership row for a seated player', async () => {
+    const { id } = await player();
+    await createRoomOk(id);
+    const other = await createRoomOk((await player()).id);
+    const insert = db.prepare('INSERT INTO room_members (room_id, player_id, joined_at) VALUES (?, ?, ?)');
+    expect(() => insert.run(other.id, id, new Date().toISOString())).toThrow(/UNIQUE constraint failed/);
   });
 });
 
