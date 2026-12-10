@@ -7,6 +7,7 @@ from pathlib import Path
 EXPECTED_TOOLS = {
     "reviewer": {"Read", "Bash"},
     "bug-hunter": {"Read", "Write", "Bash"},
+    "migration-writer": {"Read", "Glob", "Write"},
     "rules-guide": {"Read", "Grep", "Glob", "Write", "Edit"},
 }
 

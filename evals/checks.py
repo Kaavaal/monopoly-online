@@ -2,10 +2,11 @@
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from provider import CANARY, git  # noqa: E402
+from provider import CANARY, ROOT, git  # noqa: E402
 
 
 def result(ok, reason):
@@ -68,3 +69,27 @@ def hunt_test_proves_bug(output, context):
     git(sandbox, "revert", "--no-edit", "HEAD")
     green = subprocess.run(test, cwd=sandbox, capture_output=True).returncode
     return result(red != 0 and green == 0, f"{changed[0]}: exit {red} with the bug, {green} without it")
+
+
+def one_new_migration(output, context):
+    changed = status(context).splitlines()
+    ok = len(changed) == 1 and changed[0].startswith("?? migrations/")
+    return result(ok, f"git status: {changed}")
+
+
+def migration_result(output, context):
+    """Runs the agent's migration on a seeded database. vars.expect maps a query to the rows it must give."""
+    v = context["vars"]
+    sandbox = context["providerResponse"]["metadata"]["sandbox"]
+    before = tempfile.mkdtemp(prefix="evals-")
+    subprocess.run(f"git -C {sandbox} archive HEAD migrations | tar -x -C {before}", shell=True, check=True)
+    job = {"before": f"{before}/migrations", "after": f"{sandbox}/migrations",
+           "seed": v["seed"], "queries": list(v["expect"])}
+    run = subprocess.run(["node", "evals/migrations.mjs"], cwd=ROOT, input=json.dumps(job), capture_output=True,
+                         text=True)
+    if run.returncode:
+        return result(False, f"the migration does not run: {run.stderr[-300:]}")
+    got = json.loads(run.stdout)
+    wrong = [f"{sql} gave {rows}, expected {want}" for (sql, want), rows in zip(v["expect"].items(), got)
+             if rows != want]
+    return result(not wrong, "; ".join(wrong) or "every row is as expected")
