@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": ["Bash(gh pr create *)"],
-    "ask": ["Bash(gh pr merge *)"]
+    "ask": ["Bash(gh pr merge *)"],
+    "deny": ["Read(./.env)"]
   },
   "hooks": {
     "PreToolUse": [

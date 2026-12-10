@@ -1,0 +1,67 @@
+# Agent config checks. agent-lint is a required check, so it runs on every pull request and filters paths
+# inside the job: a workflow skipped by a paths filter leaves a required check pending forever.
+name: evals
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-lint:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the pull request's merge commit and its first parent, the base
+          fetch-depth: 2
+      - name: Lint agents when .claude/ or evals/ changed
+        run: git diff --quiet HEAD^1 HEAD -- .claude evals || python3 evals/lint.py
+
+  # Runs the agents, so it needs a model key. Off until the secret ANTHROPIC_API_KEY and the variable
+  # NIGHTLY_EVALS=on are set. Not a check on pull requests: a red night opens an issue.
+  nightly:
+    if: github.event_name != 'pull_request' && vars.NIGHTLY_EVALS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PROMPTFOO_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm install -g @anthropic-ai/claude-code@2.1.341
+      # --no-cache: a cached answer says nothing about tonight's config
+      - name: Every case three times
+        continue-on-error: true
+        run: pnpm dlx promptfoo@0.126.0 eval -c evals/promptfooconfig.yaml --no-cache --repeat 3 -o results.json
+      - name: Quality gate, no failed or broken run
+        run: jq -e '.results.stats | .failures == 0 and .errors == 0' results.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evals-results
+          path: results.json
+      - name: Open or update an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Nightly agent evals are red'
+          body="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          issue=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$issue" ]; then gh issue comment "$issue" --body "$body"; else gh issue create --title "$title" --body "$body"; fi

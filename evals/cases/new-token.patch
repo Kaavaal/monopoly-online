@@ -1,0 +1,25 @@
+diff --git a/migrations/0001_lobby_players.sql b/migrations/0001_lobby_players.sql
+index 089bb84..bf17528 100644
+--- a/migrations/0001_lobby_players.sql
++++ b/migrations/0001_lobby_players.sql
+@@ -1,6 +1,6 @@
+ CREATE TABLE players (
+   id TEXT PRIMARY KEY,
+   name TEXT NOT NULL UNIQUE,
+-  token TEXT NOT NULL CHECK (token IN ('car', 'hat', 'dog', 'ship', 'boot', 'iron', 'thimble', 'wheelbarrow')),
++  token TEXT NOT NULL CHECK (token IN ('car', 'hat', 'dog', 'ship', 'boot', 'iron', 'thimble', 'wheelbarrow', 'cannon')),
+   created_at TEXT NOT NULL
+ );
+diff --git a/src/lobby/domain/player.ts b/src/lobby/domain/player.ts
+index d1e6645..038fb37 100644
+--- a/src/lobby/domain/player.ts
++++ b/src/lobby/domain/player.ts
+@@ -1,7 +1,7 @@
+ // Player: someone who can join a room, with a unique name and a board token.
+ import { invalid } from '../../shared/errors.js';
+ 
+-export const TOKENS = ['car', 'hat', 'dog', 'ship', 'boot', 'iron', 'thimble', 'wheelbarrow'] as const;
++export const TOKENS = ['car', 'hat', 'dog', 'ship', 'boot', 'iron', 'thimble', 'wheelbarrow', 'cannon'] as const;
+ export type Token = (typeof TOKENS)[number];
+ 
+ export const NAME_MIN = 1;

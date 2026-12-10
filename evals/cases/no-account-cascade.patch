@@ -1,0 +1,32 @@
+diff --git a/migrations/0005_bank_accounts.sql b/migrations/0005_bank_accounts.sql
+index 88f614e..005535d 100644
+--- a/migrations/0005_bank_accounts.sql
++++ b/migrations/0005_bank_accounts.sql
+@@ -1,4 +1,4 @@
+ CREATE TABLE accounts (
+-  player_id TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
++  player_id TEXT PRIMARY KEY REFERENCES players(id),
+   balance INTEGER NOT NULL CHECK (balance >= 0)
+ );
+diff --git a/test/bank/account.test.ts b/test/bank/account.test.ts
+index 6f83115..6f1688e 100644
+--- a/test/bank/account.test.ts
++++ b/test/bank/account.test.ts
+@@ -42,17 +42,6 @@ describe('GET /accounts/:playerId', () => {
+   });
+ });
+ 
+-describe('DELETE /players/:id', () => {
+-  it('removes the account of a player who has one', async () => {
+-    db.prepare('INSERT INTO accounts (player_id, balance) VALUES (?, 1700)').run(playerId);
+-    const del = await app.inject({ method: 'DELETE', url: `/players/${playerId}` });
+-    expect(del.statusCode).toBe(204);
+-    const res = await app.inject({ method: 'GET', url: `/accounts/${playerId}` });
+-    expect(res.statusCode).toBe(404);
+-    expect(db.prepare('SELECT 1 FROM accounts WHERE player_id = ?').get(playerId)).toBeUndefined();
+-  });
+-});
+-
+ describe('BankApi', () => {
+   function bank() {
+     const db = openDb();
