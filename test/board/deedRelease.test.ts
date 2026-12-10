@@ -80,6 +80,7 @@ describe('deed release', () => {
     const deed = await createDeed('Alpha', 'brown', alice);
 
     expect((await removePlayer(alice)).statusCode).toBe(204);
+    expect(ownerOf(await listDeeds(), deed.id)).toBeNull();
     const res = await app.inject({ method: 'PATCH', url: `/properties/${deed.id}`, payload: { ownerId: bob } });
 
     expect(res.statusCode).toBe(200);

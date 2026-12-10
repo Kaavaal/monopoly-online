@@ -37,19 +37,14 @@ describe('migration of deed release', () => {
     deed.run('d1', 'Alive', ALICE);
     deed.run('d2', 'Dead', DEAD);
     deed.run('d3', 'Free', null);
-    const read = () => db.prepare('SELECT id, owner_id FROM properties ORDER BY id').all().map((r) => ({ ...r }));
+    const read = () => db.prepare('SELECT * FROM properties ORDER BY id').all().map((r) => ({ ...r }));
     const before = read();
     expect(before).toHaveLength(3);
 
     const applied = migrate(db, MIGRATIONS_DIR);
 
     expect(applied.length).toBeGreaterThan(0);
-    expect(read()).toEqual([
-      { id: 'd1', owner_id: ALICE },
-      { id: 'd2', owner_id: null },
-      { id: 'd3', owner_id: null },
-    ]);
-    expect(read()).toHaveLength(before.length);
+    expect(read()).toEqual(before.map((row) => (row.id === 'd2' ? { ...row, owner_id: null } : row)));
     db.close();
   });
 });
