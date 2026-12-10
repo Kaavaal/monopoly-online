@@ -87,3 +87,4 @@ version alone releases nothing.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
