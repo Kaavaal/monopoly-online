@@ -9,6 +9,7 @@ EXPECTED_TOOLS = {
     "bug-hunter": {"Read", "Write", "Bash"},
     "migration-writer": {"Read", "Glob", "Write"},
     "rules-guide": {"Read", "Grep", "Glob", "Write", "Edit"},
+    "issue-worker": {"Read", "Glob", "Grep", "Edit", "Write", "Bash"},
 }
 
 failed = False
